@@ -1,618 +1,333 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8">
-  <title>Le ravin de Massengo : dix ans de progression</title>
-  <meta name="description" content="Analyse de l’évolution du ravinement à partir d’images Sentinel-2 et d’un modèle numérique de terrain, sous QGIS.">
-  <meta name="author" content="NGOUEMBE Véron">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-
-  <meta property="og:type" content="article">
-  <meta property="og:locale" content="fr_FR">
-  <meta property="og:title" content="Le ravin de Massengo : dix ans de progression">
-  <meta property="og:description" content="Évolution du sol nu (BSI, Sentinel-2, 2016–2026) et susceptibilité au ravinement sous QGIS dans le bassin versant de Massengo (Brazzaville).">
-  <meta property="og:url" content="https://ngouembeveron-design.github.io/Projet-1/">
-  <meta property="og:image" content="https://ngouembeveron-design.github.io/Projet-1/20261221_164539.jpg">
-  <meta property="og:image:alt" content="Carte de la variation du BSI dans le bassin versant de Massengo entre 2016 et 2026">
-  <meta name="twitter:card" content="summary_large_image">
-  <link rel="canonical" href="https://ngouembeveron-design.github.io/Projet-1/">
-  <meta name="theme-color" content="#0e6a62">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap">
-
-  <style>
-    :root {
-      --bg: #f3f5f1;
-      --fg: #16231f;
-      --muted: #56635d;
-      --line: #cfd6cf;
-      --slot: #e8ede7;
-      --accent: #0e6a62;
-      --accent-soft: color-mix(in srgb, var(--accent) 11%, transparent);
-      --surface: #ffffff;
-      --shadow: 0 10px 28px rgba(22, 35, 31, 0.06);
-      box-sizing: border-box;
-      padding-top: env(safe-area-inset-top, 0px);
-      padding-bottom: env(safe-area-inset-bottom, 0px);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) {
-        --bg: #101715;
-        --fg: #e6ebe7;
-        --muted: #9aa8a1;
-        --line: #2c3935;
-        --slot: #17211e;
-        --accent: #5fc3b8;
-        --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
-        --surface: #182320;
-        --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
-        color-scheme: dark;
-      }
-    }
-    :root[data-theme="dark"] {
-      --bg: #101715;
-      --fg: #e6ebe7;
-      --muted: #9aa8a1;
-      --line: #2c3935;
-      --slot: #17211e;
-      --accent: #5fc3b8;
-      --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
-      --surface: #182320;
-      --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
-      color-scheme: dark;
-    }
-    :root[data-theme="light"] { color-scheme: light; }
-
-    html { scroll-padding-top: calc(4.5rem + env(safe-area-inset-top, 0px)); }
-    *, *::before, *::after { box-sizing: inherit; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--fg);
-      font-family: "Newsreader", Georgia, "Times New Roman", serif;
-      font-size: 1.125rem;
-      line-height: 1.65;
-    }
-    .progress {
-      position: fixed;
-      top: 0;
-      left: 0;
-      height: 3px;
-      width: 0;
-      background: var(--accent);
-      z-index: 30;
-    }
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 15;
-      backdrop-filter: blur(10px);
-      background: color-mix(in srgb, var(--bg) 86%, transparent);
-      border-bottom: 1px solid var(--line);
-    }
-    .topbar-inner {
-      max-width: 62rem;
-      margin: 0 auto;
-      padding: 0.7rem 1.25rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      font-size: 0.88rem;
-    }
-    .brand { font-weight: 600; color: var(--fg); text-decoration: none; }
-    .theme-btn {
-      background: var(--surface);
-      color: var(--fg);
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      padding: 0.35rem 0.75rem;
-      font: inherit;
-      cursor: pointer;
-    }
-    .theme-btn:hover { border-color: var(--accent); }
-    main { max-width: 62rem; margin: 0 auto; padding: 3rem 1.25rem 3.5rem; }
-    .kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      padding: 0.3rem 0.7rem;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      font-size: 0.8rem;
-      font-weight: 600;
-      letter-spacing: 0.02em;
-      margin-bottom: 1rem;
-    }
-    h1 { font-size: clamp(2.2rem, 7vw, 3.6rem); line-height: 1.08; font-weight: 600; margin: 0 0 1rem; letter-spacing: -0.01em; }
-    h2 {
-      font-size: 1.6rem;
-      line-height: 1.2;
-      font-weight: 600;
-      margin: 3.1rem 0 0.85rem;
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-    }
-    h2 .num {
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--accent);
-      background: var(--accent-soft);
-      border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
-      padding: 0.2rem 0.55rem;
-      border-radius: 999px;
-    }
-    p { margin: 0 0 1rem; }
-    .lead { font-size: 1.3rem; color: var(--muted); max-width: 42rem; }
-    .by { margin: 1.2rem 0 0; font-size: 0.98rem; color: var(--muted); }
-    .by span { display: block; }
-
-    .ramp {
-      margin: 1.8rem 0 0;
-      max-width: 48rem;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 0.95rem 1.1rem;
-      box-shadow: var(--shadow);
-    }
-    .ramp-bar { height: 12px; border-radius: 999px; background: linear-gradient(90deg, #c8452c, #f2d36b, #1f8f86); }
-    .ramp-lab { display: flex; justify-content: space-between; gap: 1rem; margin-top: 0.55rem; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 0.82rem; color: var(--muted); }
-
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr));
-      gap: 0.9rem;
-      margin: 1.4rem 0 1.6rem;
-      max-width: 56rem;
-    }
-    .kpi {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 1rem 1.1rem;
-      box-shadow: var(--shadow);
-    }
-    .kpi .val {
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      font-size: 1.55rem;
-      font-weight: 700;
-      color: var(--accent);
-      line-height: 1.15;
-    }
-    .kpi .lbl {
-      margin-top: 0.35rem;
-      font-size: 0.92rem;
-      color: var(--muted);
-      line-height: 1.35;
-    }
-
-    .criteria-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-      gap: 0.95rem;
-      margin: 1.3rem 0 1.5rem;
-      max-width: 56rem;
-    }
-    .crit-card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-left: 4px solid var(--accent);
-      border-radius: 12px;
-      padding: 1rem 1.1rem;
-      box-shadow: var(--shadow);
-    }
-    .crit-top {
-      display: flex;
-      align-items: center;
-      gap: 0.55rem;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      font-weight: 700;
-      font-size: 0.98rem;
-      margin-bottom: 0.35rem;
-    }
-    .crit-sym {
-      width: 1.9rem;
-      height: 1.9rem;
-      border-radius: 8px;
-      display: grid;
-      place-items: center;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-size: 1rem;
-      flex: 0 0 auto;
-    }
-    .crit-card p { margin: 0; font-size: 0.95rem; color: var(--muted); }
-
-    /* Cartes colorées des enjeux */
-    .stakes-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-      gap: 1rem;
-      margin: 1.3rem 0 1.6rem;
-      max-width: 56rem;
-    }
-    .stake-card {
-      position: relative;
-      overflow: hidden;
-      background: var(--surface);
-      border: 1px solid color-mix(in srgb, var(--stake-color) 30%, var(--line));
-      border-radius: 16px;
-      padding: 1.25rem;
-      box-shadow: var(--shadow);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .stake-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 14px 32px rgba(22, 35, 31, 0.12);
-    }
-    .stake-card::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 0;
-      bottom: 0;
-      width: 5px;
-      background: var(--stake-color);
-    }
-    .stake-head {
-      display: flex;
-      align-items: center;
-      gap: 0.8rem;
-      margin-bottom: 0.8rem;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      font-weight: 700;
-      font-size: 1rem;
-    }
-    .stake-icon {
-      width: 2.8rem;
-      height: 2.8rem;
-      border-radius: 12px;
-      display: grid;
-      place-items: center;
-      background: color-mix(in srgb, var(--stake-color) 13%, transparent);
-      color: var(--stake-color);
-      font-size: 1.4rem;
-      flex: 0 0 auto;
-    }
-    .stake-card p {
-      margin: 0;
-      padding-left: 3.6rem;
-      font-size: 0.96rem;
-      color: var(--muted);
-      line-height: 1.5;
-    }
-    .stake-env { --stake-color: #258653; }
-    .stake-hydro { --stake-color: #2386c8; }
-    .stake-human { --stake-color: #d05b45; }
-    .stake-terr { --stake-color: #bd8a27; }
-
-    .callout {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-left: 4px solid var(--accent);
-      border-radius: 12px;
-      padding: 1rem 1.2rem;
-      margin: 1.3rem 0;
-      max-width: 48rem;
-      box-shadow: var(--shadow);
-    }
-
-    ul.bullets, ol.steps { padding-left: 1.3rem; margin: 0 0 1rem; max-width: 48rem; }
-    ul.bullets li, ol.steps li { margin-bottom: 0.55rem; padding-left: 0.3rem; }
-    ol.steps li::marker { color: var(--accent); font-weight: 700; }
-
-    .pair-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
-      gap: 1.1rem;
-      margin-top: 1.2rem;
-    }
-    figure {
-      margin: 1.4rem 0 0;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 0.7rem;
-      box-shadow: var(--shadow);
-    }
-    .pair-grid figure { margin: 0; }
-    figure img {
-      display: block;
-      width: 100%;
-      height: auto;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      background: #fff;
-      cursor: zoom-in;
-    }
-    figure img:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-    figcaption { margin-top: 0.65rem; font-size: 0.94rem; color: var(--muted); padding: 0 0.25rem 0.2rem; }
-    footer { margin-top: 3.5rem; padding-top: 1.4rem; border-top: 1px solid var(--line); font-size: 0.95rem; color: var(--muted); max-width: 48rem; }
-    main > p, main > h2, main > ol, main > ul, .lead, .by { max-width: 48rem; }
-
-    #lb {
-      position: fixed;
-      inset: 0;
-      z-index: 40;
-      overflow: auto;
-      background: rgba(0, 0, 0, 0.92);
-      padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
-      cursor: zoom-out;
-    }
-    #lb[hidden] { display: none; }
-    #lb img { display: block; width: max(100%, 1100px); max-width: none; height: auto; margin: 0 auto; background: #fff; }
-
-    main a { color: var(--accent); text-underline-offset: 3px; }
-    #lb:focus { outline: none; }
-
-    @media (max-width: 600px) {
-      main { padding: 2.2rem 1rem 3rem; }
-      .topbar-inner { padding-inline: 1rem; }
-      .ramp-lab { font-size: 0.72rem; }
-      .pair-grid { grid-template-columns: 1fr; }
-      .stakes-grid { grid-template-columns: 1fr; }
-      .stake-card { padding: 1.1rem; }
-      h2 { font-size: 1.4rem; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
-    }
-  </style>
+<meta charset="utf-8">
+<title>Le ravin de Massengo : dix ans de progression</title>
+<meta name="description" content="Analyse de l’évolution du ravinement à partir d’images Sentinel-2 et d’un modèle numérique de terrain, sous QGIS.">
+<meta name="author" content="NGOUEMBE Véron">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Le ravin de Massengo : dix ans de progression">
+<meta property="og:description" content="Évolution du sol nu (BSI, Sentinel-2, 2016–2026) et susceptibilité au ravinement sous QGIS dans le bassin versant de Massengo (Brazzaville).">
+<meta property="og:url" content="https://ngouembeveron-design.github.io/Projet-1/">
+<meta property="og:image" content="https://ngouembeveron-design.github.io/Projet-1/20261221_164539.jpg">
+<meta property="og:image:alt" content="Carte de la variation du BSI dans le bassin versant de Massengo entre 2016 et 2026">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://ngouembeveron-design.github.io/Projet-1/">
+<meta name="theme-color" content="#0e6a62">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap">
+<style>
+:root{--bg:#f3f5f1;--fg:#16231f;--muted:#56635d;--line:#cfd6cf;--slot:#e8ede7;--accent:#0e6a62;--accent-soft:color-mix(in srgb,var(--accent) 11%,transparent);--surface:#ffffff;--shadow:0 10px 28px rgba(22,35,31,0.06);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101715;--fg:#e6ebe7;--muted:#9aa8a1;--line:#2c3935;--slot:#17211e;--accent:#5fc3b8;--accent-soft:color-mix(in srgb,var(--accent) 14%,transparent);--surface:#182320;--shadow:0 12px 30px rgba(0,0,0,0.35);color-scheme:dark;}
+}
+:root[data-theme="dark"]{--bg:#101715;--fg:#e6ebe7;--muted:#9aa8a1;--line:#2c3935;--slot:#17211e;--accent:#5fc3b8;--accent-soft:color-mix(in srgb,var(--accent) 14%,transparent);--surface:#182320;--shadow:0 12px 30px rgba(0,0,0,0.35);color-scheme:dark;}
+:root[data-theme="light"]{color-scheme:light;}
+html{scroll-padding-top:calc(4.5rem + env(safe-area-inset-top,0px));}
+*,*::before,*::after{box-sizing:inherit;}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Newsreader",Georgia,"Times New Roman",serif;font-size:1.125rem;line-height:1.65;}
+.progress{position:fixed;top:0;left:0;height:3px;width:0;background:var(--accent);z-index:30;}
+.topbar{position:sticky;top:0;z-index:15;backdrop-filter:blur(10px);background:color-mix(in srgb,var(--bg) 86%,transparent);border-bottom:1px solid var(--line);}
+.topbar-inner{max-width:62rem;margin:0 auto;padding:0.7rem 1.25rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:0.88rem;}
+.brand{font-weight:600;color:var(--fg);text-decoration:none;}
+.theme-btn{background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:0.35rem 0.75rem;font:inherit;cursor:pointer;}
+.theme-btn:hover{border-color:var(--accent);}
+main{max-width:62rem;margin:0 auto;padding:3rem 1.25rem 3.5rem;}
+.kicker{display:inline-flex;align-items:center;gap:0.45rem;padding:0.3rem 0.7rem;border-radius:999px;background:var(--accent-soft);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 28%,transparent);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:0.8rem;font-weight:600;letter-spacing:0.02em;margin-bottom:1rem;}
+h1{font-size:clamp(2.2rem,7vw,3.6rem);line-height:1.08;font-weight:600;margin:0 0 1rem;letter-spacing:-0.01em;}
+h2{font-size:1.6rem;line-height:1.2;font-weight:600;margin:3.1rem 0 0.85rem;display:flex;align-items:center;gap:0.6rem;}
+h2 .num{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:0.82rem;font-weight:700;color:var(--accent);background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 25%,transparent);padding:0.2rem 0.55rem;border-radius:999px;}
+p{margin:0 0 1rem;}
+.lead{font-size:1.3rem;color:var(--muted);max-width:42rem;}
+.by{margin:1.2rem 0 0;font-size:0.98rem;color:var(--muted);}
+.by span{display:block;}
+.ramp{margin:1.8rem 0 0;max-width:48rem;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:0.95rem 1.1rem;box-shadow:var(--shadow);}
+.ramp-bar{height:12px;border-radius:999px;background:linear-gradient(90deg,#c8452c,#f2d36b,#1f8f86);}
+.ramp-lab{display:flex;justify-content:space-between;gap:1rem;margin-top:0.55rem;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:0.82rem;color:var(--muted);}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(12.5rem,1fr));gap:0.9rem;margin:1.4rem 0 1.6rem;max-width:56rem;}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem;box-shadow:var(--shadow);}
+.kpi .val{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:1.55rem;font-weight:700;color:var(--accent);line-height:1.15;}
+.kpi .lbl{margin-top:0.35rem;font-size:0.92rem;color:var(--muted);line-height:1.35;}
+.criteria-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:0.95rem;margin:1.3rem 0 1.5rem;max-width:56rem;}
+.crit-card{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:1rem 1.1rem;box-shadow:var(--shadow);}
+.crit-top{display:flex;align-items:center;gap:0.55rem;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:700;font-size:0.98rem;margin-bottom:0.35rem;}
+.crit-sym{width:1.9rem;height:1.9rem;border-radius:8px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-size:1rem;flex:0 0 auto;}
+.crit-card p{margin:0;font-size:0.95rem;color:var(--muted);}
+.stakes-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem;margin:1.3rem 0 1.6rem;max-width:56rem;}
+.stake-card{position:relative;overflow:hidden;background:var(--surface);border:1px solid color-mix(in srgb,var(--stake-color) 30%,var(--line));border-radius:16px;padding:1.25rem;box-shadow:var(--shadow);transition:transform 0.2s ease,box-shadow 0.2s ease;}
+.stake-card:hover{transform:translateY(-4px);box-shadow:0 14px 32px rgba(22,35,31,0.12);}
+.stake-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--stake-color);}
+.stake-head{display:flex;align-items:center;gap:0.8rem;margin-bottom:0.8rem;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:700;font-size:1rem;}
+.stake-icon{width:2.8rem;height:2.8rem;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--stake-color) 13%,transparent);color:var(--stake-color);font-size:1.4rem;flex:0 0 auto;}
+.stake-card p{margin:0;padding-left:3.6rem;font-size:0.96rem;color:var(--muted);line-height:1.5;}
+.stake-env{--stake-color:#258653;}
+.stake-hydro{--stake-color:#2386c8;}
+.stake-human{--stake-color:#d05b45;}
+.stake-terr{--stake-color:#bd8a27;}
+.callout{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:1rem 1.2rem;margin:1.3rem 0;max-width:48rem;box-shadow:var(--shadow);}
+ul.bullets,ol.steps{padding-left:1.3rem;margin:0 0 1rem;max-width:48rem;}
+ul.bullets li,ol.steps li{margin-bottom:0.55rem;padding-left:0.3rem;}
+ol.steps li::marker{color:var(--accent);font-weight:700;}
+.pair-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:1.1rem;margin-top:1.2rem;}
+figure{margin:1.4rem 0 0;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:0.7rem;box-shadow:var(--shadow);}
+.pair-grid figure{margin:0;}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:zoom-in;}
+figure img:focus-visible{outline:3px solid var(--accent);outline-offset:3px;}
+figcaption{margin-top:0.65rem;font-size:0.94rem;color:var(--muted);padding:0 0.25rem 0.2rem;}
+footer{margin-top:3.5rem;padding-top:1.4rem;border-top:1px solid var(--line);font-size:0.95rem;color:var(--muted);max-width:48rem;}
+main > p,main > h2,main > ol,main > ul,.lead,.by{max-width:48rem;}
+#lb{position:fixed;inset:0;z-index:40;overflow:auto;background:rgba(0,0,0,0.92);padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);cursor:zoom-out;}
+#lb[hidden]{display:none;}
+#lb img{display:block;width:max(100%,1100px);max-width:none;height:auto;margin:0 auto;background:#fff;}
+main a{color:var(--accent);text-underline-offset:3px;}
+#lb:focus{outline:none;}
+@media (max-width:600px){main{padding:2.2rem 1rem 3rem;}
+.topbar-inner{padding-inline:1rem;}
+.ramp-lab{font-size:0.72rem;}
+.pair-grid{grid-template-columns:1fr;}
+.stakes-grid{grid-template-columns:1fr;}
+.stake-card{padding:1.1rem;}
+h2{font-size:1.4rem;}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto !important;transition-duration:0.01ms !important;}
+}
+</style>
 </head>
 <body>
-  <div class="progress" id="progress" aria-hidden="true"></div>
+<div class="progress" id="progress" aria-hidden="true"></div>
+<div class="topbar">
+<div class="topbar-inner">
+<a class="brand" href="#top">◈ Études géographiques — Massengo</a>
+<button class="theme-btn" type="button" id="themeBtn" aria-label="Basculer le thème clair ou sombre">☼ Thème</button>
+</div>
+</div>
+<main id="top">
+<header>
+<div class="kicker">◈ Géographie physique · Télédétection · QGIS</div>
+<h1>Le ravin de Massengo : dix ans de progression</h1>
+<p class="lead">Analyse de l’évolution du ravinement à partir d’images Sentinel-2 et d’un modèle numérique de terrain, sous QGIS.</p>
+<p class="by">
+<span>NGOUEMBE Véron</span>
+<span>Licence 3 Géographie physique, Université Marien Ngouabi</span>
+<span>Décembre 2026</span>
+</p>
+<div class="ramp" role="img" aria-label="Échelle de variation du BSI : de la diminution à l’augmentation de la présence de sol nu">
+<div class="ramp-bar"></div>
+<div class="ramp-lab">
+<span>← Diminution du BSI</span>
+<span>Augmentation du BSI (extension du sol nu) →</span>
+</div>
+</div>
+</header>
+<h2><span class="num">01</span> L’essentiel en quelques lignes</h2>
+<p>En 2016, la zone du ravin actuel est couverte de végétation dense, sans ravin visible. En 2026, un ravin de sol sableux y est bien développé : il s’est donc formé entre ces deux dates. Le sol nu a progressé dans le ravin, et plusieurs secteurs voisins présentent des conditions favorables à son extension.</p>
+<div class="kpi-grid">
+<div class="kpi">
+<div class="val">~25 ha</div>
+<div class="lbl">de sol nu gagné dans le ravin entre 2016 et 2026 (BSI en hausse de plus de 0,15)</div>
+</div>
+<div class="kpi">
+<div class="val">~44 %</div>
+<div class="lbl">de la surface du ravin (57 ha) concernée par cette hausse</div>
+</div>
+<div class="kpi">
+<div class="val">~70 %</div>
+<div class="lbl">du ravin en susceptibilité modérée ou élevée (modérée 61,6 %, élevée 8,7 %)</div>
+</div>
+</div>
+<h2><span class="num">02</span> Le secteur d’étude</h2>
+<p>L’étude porte sur le petit bassin versant drainé par le ravin de Massengo, situé dans l’arrondissement 9 Djiri, à Brazzaville. Ses limites ont été déterminées à partir du modèle numérique de terrain Copernicus GLO-30.</p>
+<figure>
+<img src="images%20(3).jpeg" alt="Vue du ravin de Massengo" loading="lazy" tabindex="0">
+<figcaption><strong>Photo — Vue du ravin de Massengo.</strong> Précise ici la date et l’auteur de la photo.</figcaption>
+</figure>
+<figure>
+<img src="20261221_164536.jpg" alt="Localisation géographique du bassin versant de Massengo" loading="lazy" tabindex="0">
+<figcaption><strong>Figure 1 — Localisation du bassin versant de Massengo.</strong> Localisation du bassin versant et du ravin étudié, avec les principaux repères géographiques.</figcaption>
+</figure>
+<h2><span class="num">03</span> Une progression des surfaces de sol nu</h2>
+<p>Le BSI (indice de sol nu) est calculé à partir des images satellites pour repérer les surfaces dépourvues de végétation. En comparant le 25 juin 2026 et le 5 septembre 2016, on observe une augmentation de ce signal à l’intérieur du ravin et sur ses bordures : le sol y est devenu plus visible, ce qui est compatible avec une perte de couvert végétal.</p>
+<p>En retenant les pixels dont le BSI a augmenté de plus de 0,15, environ 25 ha du ravin ont gagné du sol nu, soit environ 44 % de sa surface (57 ha).</p>
+<figure>
+<img src="20261221_164539.jpg" alt="Évolution du sol nu dans le bassin versant du ravin de Massengo entre 2016 et 2026" loading="lazy" tabindex="0">
+<figcaption><strong>Figure 2 — Variation du BSI entre 2016 et 2026.</strong> Les valeurs positives indiquent une augmentation du signal associé au sol nu, particulièrement visible dans le ravin.</figcaption>
+</figure>
+<h2><span class="num">04</span> Où le ravin pourrait-il encore s’étendre ?</h2>
+<p>Cette carte identifie les secteurs du bassin versant dont les caractéristiques du terrain peuvent favoriser le ravinement. Quatre éléments ont été étudiés :</p>
+<div class="criteria-grid">
+<div class="crit-card">
+<div class="crit-top"><span class="crit-sym">≋</span> Concentration des écoulements</div>
+<p>Indique les endroits où les eaux de pluie ont tendance à se rassembler.</p>
+</div>
+<div class="crit-card">
+<div class="crit-top"><span class="crit-sym">↕</span> HAND</div>
+<p>Mesure la hauteur du terrain par rapport au cours d’eau le plus proche.</p>
+</div>
+<div class="crit-card">
+<div class="crit-top"><span class="crit-sym">∠</span> Pente</div>
+<p>Montre l’inclinaison du terrain. Les fortes pentes peuvent accélérer l’écoulement de l’eau.</p>
+</div>
+<div class="crit-card">
+<div class="crit-top"><span class="crit-sym">◔</span> Courbure tangentielle</div>
+<p>Indique si la forme du terrain favorise le rassemblement ou la dispersion de l’eau.</p>
+</div>
+</div>
+<div class="callout">
+<strong>Ce que montre la carte :</strong> dans le ravin actuel, 61,6 % de la surface est en susceptibilité modérée et 8,7 % en susceptibilité élevée, soit environ 70 % en classe modérée ou supérieure. Certains secteurs situés en dehors du ravin présentent aussi des conditions favorables au ravinement, notamment au nord du bassin. Cette carte indique des zones sensibles, mais ne prédit ni le moment ni l’ampleur d’une éventuelle progression.
+</div>
+<figure>
+<img src="20261221_164534.jpg" alt="Carte de susceptibilité au ravinement du bassin versant de Massengo" loading="lazy" tabindex="0">
+<figcaption><strong>Figure 3 — Susceptibilité au ravinement dans le bassin versant de Massengo.</strong> Carte des cinq niveaux de susceptibilité, de très faible à très élevée.</figcaption>
+</figure>
+<h2><span class="num">05</span> Une transformation visible entre 2016 et 2026</h2>
+<p>Les deux cartes d’occupation du sol confirment le changement. En 2016, la zone du ravin actuel est classée en végétation dense. En 2026, des sols sableux apparaissent tout le long du ravin.</p>
+<div class="pair-grid">
+<figure>
+<img src="20261221_164544.jpg" alt="Occupation du sol du bassin versant de Massengo en 2016" loading="lazy" tabindex="0">
+<figcaption><strong>Figure 4 — Occupation du sol en 2016.</strong> La zone du ravin actuel est en végétation dense.</figcaption>
+</figure>
+<figure>
+<img src="20261221_164542.jpg" alt="Occupation du sol du bassin versant de Massengo en 2026" loading="lazy" tabindex="0">
+<figcaption><strong>Figure 5 — Occupation du sol en 2026.</strong> Des sols sableux apparaissent le long du ravin.</figcaption>
+</figure>
+</div>
+<h2><span class="num">06</span> Quels enjeux pour Massengo ?</h2>
+<p>Le ravin se situe à proximité de quartiers bâtis (figure 1). Les enjeux ci-dessous sont potentiels : cette étude n’a pas mesuré de dégâts.</p>
+<div class="stakes-grid">
+<article class="stake-card stake-env">
+<div class="stake-head">
+<span class="stake-icon" aria-hidden="true">🌿</span>
+<span>Enjeu environnemental</span>
+</div>
+<p>Perte de terres, dégradation des sols et recul de la végétation.</p>
+</article>
+<article class="stake-card stake-hydro">
+<div class="stake-head">
+<span class="stake-icon" aria-hidden="true">💧</span>
+<span>Enjeu hydrologique</span>
+</div>
+<p>Concentration des eaux de pluie et modification des chemins d’écoulement.</p>
+</article>
+<article class="stake-card stake-human">
+<div class="stake-head">
+<span class="stake-icon" aria-hidden="true">🏠</span>
+<span>Enjeu humain et matériel</span>
+</div>
+<p>Menaces potentielles sur les habitations, les routes et les aménagements voisins.</p>
+</article>
+<article class="stake-card stake-terr">
+<div class="stake-head">
+<span class="stake-icon" aria-hidden="true">🗺️</span>
+<span>Enjeu territorial</span>
+</div>
+<p>Nécessité de prendre en compte les zones sensibles dans l’aménagement urbain.</p>
+</article>
+</div>
+<h2><span class="num">07</span> Méthodologie &amp; limites</h2>
+<ol class="steps">
+<li>Délimitation du bassin (Copernicus DEM GLO-30) et numérisation du ravin.</li>
+<li>Calcul du BSI sur Sentinel-2 (5 septembre 2016 et 25 juin 2026) et analyse différentielle.</li>
+<li>Extraction des paramètres topographiques et hydrologiques sous QGIS.</li>
+<li>Combinaison pondérée des quatre critères en cinq classes de susceptibilité.</li>
+</ol>
+<div class="callout">
+<strong>Limites :</strong> les images datent de saisons différentes (septembre 2016 et juin 2026), ce qui peut influencer la végétation et l’humidité du sol. Le BSI peut aussi réagir à des sols naturellement nus, et il est moins contrasté sur du sable clair, qui donne des valeurs proches de 0. Le ravin est étroit par rapport à la taille du pixel (10 m) : environ 30 % de sa surface est classée en susceptibilité faible ou très faible, surtout sur ses bords. Des observations de terrain restent nécessaires pour confirmer les résultats.
+</div>
+<h2><span class="num">08</span> Sources et données</h2>
+<ul class="bullets">
+<li><strong>Images satellitaires :</strong> Sentinel-2 L2A, 5 septembre 2016 et 25 juin 2026 (ESA / Copernicus).</li>
+<li><strong>Données topographiques :</strong> Copernicus DEM GLO-30.</li>
+<li><strong>Ravin :</strong> numérisation sur image satellite (2026).</li>
+<li><strong>Fond de carte :</strong> OpenStreetMap (contributeurs OSM).</li>
+<li><strong>Logiciel &amp; SCR :</strong> QGIS · WGS 84 / UTM zone 33S.</li>
+</ul>
+<h2 id="contact"><span class="num">09</span> Contact</h2>
+<p>Pour échanger sur ce projet ou sur les méthodes utilisées : <a href="mailto:ngouembeveron@gmail.com?subject=Projet%20ravin%20de%20Massengo">ngouembeveron@gmail.com</a></p>
+<footer>
+<p>© 2026 NGOUEMBE Véron — Publication indépendante.</p>
+</footer>
+</main>
+<div id="lb" hidden role="dialog" aria-modal="true" aria-label="Aperçu agrandi de la carte">
+<img id="lbImg" alt="">
+</div>
+<script>
+(function () {
+const root = document.documentElement;
+const btn = document.getElementById("themeBtn");
+let saved = null;
+try { saved = localStorage.getItem("theme"); } catch (e) {}
+if (saved === "dark" || saved === "light") {
+root.dataset.theme = saved;
+}
+function updateThemeButton() {
+const isDark = root.dataset.theme === "dark" ||
+(!root.dataset.theme && window.matchMedia("(prefers-color-scheme: dark)").matches);
+btn.textContent = isDark ? "☀ Thème clair" : "☾ Thème sombre";
+}
+updateThemeButton();
+btn.addEventListener("click", function () {
+const currentlyDark = root.dataset.theme === "dark" ||
+(!root.dataset.theme && window.matchMedia("(prefers-color-scheme: dark)").matches);
+const nextTheme = currentlyDark ? "light" : "dark";
+root.dataset.theme = nextTheme;
+try { localStorage.setItem("theme", nextTheme); } catch (e) {}
+updateThemeButton();
+});
+const progress = document.getElementById("progress");
+function updateProgress() {
+const scrollable = document.documentElement.scrollHeight -
+const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+const percent = scrollable > 0 ? (window.scrollY / scrollable) * 100 : 0;
+progress.style.width = percent + "%";
+}
+window.addEventListener("scroll", updateProgress, { passive: true });
+window.addEventListener("resize", updateProgress);
+updateProgress();
 
-  <div class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" href="#top">◈ Études géographiques — Massengo</a>
-      <button class="theme-btn" type="button" id="themeBtn" aria-label="Basculer le thème clair ou sombre">☼ Thème</button>
-    </div>
-  </div>
+const lightbox = document.getElementById("lb");
+const lightboxImage = document.getElementById("lbImg");
+let lastFocus = null;
 
-  <main id="top">
-    <header>
-      <div class="kicker">◈ Géomorphologie · Télédétection · QGIS</div>
-      <h1>Le ravin de Massengo : dix ans de progression</h1>
-      <p class="lead">Analyse de l’évolution du ravinement à partir d’images Sentinel-2 et d’un modèle numérique de terrain, sous QGIS.</p>
-      <p class="by">
-        <span>NGOUEMBE Véron</span>
-        <span>Licence 3 Géographie physique, Université Marien Ngouabi</span>
-        <span>Décembre 2026</span>
-      </p>
-      <div class="ramp" role="img" aria-label="Échelle de variation du BSI : de la diminution à l’augmentation de la présence de sol nu">
-        <div class="ramp-bar"></div>
-        <div class="ramp-lab">
-          <span>← Diminution du BSI</span>
-          <span>Augmentation du BSI (extension du sol nu) →</span>
-        </div>
-      </div>
-    </header>
+function openLightbox(img) {
+  lightboxImage.src = img.currentSrc || img.src;
+  lightboxImage.alt = img.alt || "Aperçu agrandi";
+  lightbox.hidden = false;
+  document.body.style.overflow = "hidden";
+  lastFocus = img;
+  lightbox.tabIndex = -1;
+  lightbox.focus();
+}
 
-    <h2><span class="num">01</span> L’essentiel en quelques lignes</h2>
-    <p>En 2016, la zone du ravin actuel est couverte de végétation dense, sans ravin visible. En 2026, un ravin de sol sableux y est bien développé : il s’est donc formé entre ces deux dates. Le sol nu a progressé dans le ravin, et plusieurs secteurs voisins présentent des conditions favorables à son extension.</p>
-    <div class="kpi-grid">
-      <div class="kpi">
-        <div class="val">~25 ha</div>
-        <div class="lbl">de sol nu gagné dans le ravin entre 2016 et 2026 (BSI en hausse de plus de 0,15)</div>
-      </div>
-      <div class="kpi">
-        <div class="val">~44 %</div>
-        <div class="lbl">de la surface du ravin (57 ha) concernée par cette hausse</div>
-      </div>
-      <div class="kpi">
-        <div class="val">~70 %</div>
-        <div class="lbl">du ravin en susceptibilité modérée ou élevée (modérée 61,6 %, élevée 8,7 %)</div>
-      </div>
-    </div>
+function closeLightbox() {
+  lightbox.hidden = true;
+  lightboxImage.removeAttribute("src");
+  document.body.style.overflow = "";
+  if (lastFocus) lastFocus.focus();
+}
 
-    <h2><span class="num">02</span> Le secteur d’étude</h2>
-    <p>L’étude porte sur le petit bassin versant drainé par le ravin de Massengo, situé dans l’arrondissement 9 Djiri, à Brazzaville. Ses limites ont été déterminées à partir du modèle numérique de terrain Copernicus GLO-30.</p>
-    <figure>
-      <img src="20261221_164536.jpg" alt="Localisation géographique du bassin versant de Massengo" loading="lazy" tabindex="0">
-      <figcaption><strong>Figure 1 — Localisation du bassin versant de Massengo.</strong> Localisation du bassin versant et du ravin étudié, avec les principaux repères géographiques.</figcaption>
-    </figure>
+document.querySelectorAll("figure img").forEach(function (img) {
+  img.addEventListener("click", function () {
+    openLightbox(img);
+  });
 
-    <h2><span class="num">03</span> Une progression des surfaces de sol nu</h2>
-    <p>Le BSI (indice de sol nu) est calculé à partir des images satellites pour repérer les surfaces dépourvues de végétation. En comparant le 25 juin 2026 et le 5 septembre 2016, on observe une augmentation de ce signal à l’intérieur du ravin et sur ses bordures : le sol y est devenu plus visible, ce qui est compatible avec une perte de couvert végétal.</p>
-    <p>En retenant les pixels dont le BSI a augmenté de plus de 0,15, environ 25 ha du ravin ont gagné du sol nu, soit environ 44 % de sa surface (57 ha).</p>
-    <figure>
-      <img src="20261221_164539.jpg" alt="Évolution du sol nu dans le bassin versant du ravin de Massengo entre 2016 et 2026" loading="lazy" tabindex="0">
-      <figcaption><strong>Figure 2 — Variation du BSI entre 2016 et 2026.</strong> Les valeurs positives indiquent une augmentation du signal associé au sol nu, particulièrement visible dans le ravin.</figcaption>
-    </figure>
+  img.addEventListener("keydown", function (event) {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      openLightbox(img);
+    }
+  });
+});
 
-    <h2><span class="num">04</span> Où le ravin pourrait-il encore s’étendre ?</h2>
-    <p>Cette carte identifie les secteurs du bassin versant dont les caractéristiques du terrain peuvent favoriser le ravinement. Quatre éléments ont été étudiés :</p>
-    <div class="criteria-grid">
-      <div class="crit-card">
-        <div class="crit-top"><span class="crit-sym">≋</span> Concentration des écoulements</div>
-        <p>Indique les endroits où les eaux de pluie ont tendance à se rassembler.</p>
-      </div>
-      <div class="crit-card">
-        <div class="crit-top"><span class="crit-sym">↕</span> HAND</div>
-        <p>Mesure la hauteur du terrain par rapport au cours d’eau le plus proche.</p>
-      </div>
-      <div class="crit-card">
-        <div class="crit-top"><span class="crit-sym">∠</span> Pente</div>
-        <p>Montre l’inclinaison du terrain. Les fortes pentes peuvent accélérer l’écoulement de l’eau.</p>
-      </div>
-      <div class="crit-card">
-        <div class="crit-top"><span class="crit-sym">◔</span> Courbure tangentielle</div>
-        <p>Indique si la forme du terrain favorise le rassemblement ou la dispersion de l’eau.</p>
-      </div>
-    </div>
-    <div class="callout">
-      <strong>Ce que montre la carte :</strong> dans le ravin actuel, 61,6 % de la surface est en susceptibilité modérée et 8,7 % en susceptibilité élevée, soit environ 70 % en classe modérée ou supérieure. Certains secteurs situés en dehors du ravin présentent aussi des conditions favorables au ravinement, notamment au nord du bassin. Cette carte indique des zones sensibles, mais ne prédit ni le moment ni l’ampleur d’une éventuelle progression.
-    </div>
-    <figure>
-      <img src="20261221_164534.jpg" alt="Carte de susceptibilité au ravinement du bassin versant de Massengo" loading="lazy" tabindex="0">
-      <figcaption><strong>Figure 3 — Susceptibilité au ravinement dans le bassin versant de Massengo.</strong> Carte des cinq niveaux de susceptibilité, de très faible à très élevée.</figcaption>
-    </figure>
+lightbox.addEventListener("click", closeLightbox);
 
-    <h2><span class="num">05</span> Une transformation visible entre 2016 et 2026</h2>
-    <p>Les deux cartes d’occupation du sol confirment le changement. En 2016, la zone du ravin actuel est classée en végétation dense. En 2026, des sols sableux apparaissent tout le long du ravin.</p>
-    <div class="pair-grid">
-      <figure>
-        <img src="20261221_164544.jpg" alt="Occupation du sol du bassin versant de Massengo en 2016" loading="lazy" tabindex="0">
-        <figcaption><strong>Figure 4 — Occupation du sol en 2016.</strong> La zone du ravin actuel est en végétation dense.</figcaption>
-      </figure>
-      <figure>
-        <img src="20261221_164542.jpg" alt="Occupation du sol du bassin versant de Massengo en 2026" loading="lazy" tabindex="0">
-        <figcaption><strong>Figure 5 — Occupation du sol en 2026.</strong> Des sols sableux apparaissent le long du ravin.</figcaption>
-      </figure>
-    </div>
-
-    <h2><span class="num">06</span> Quels enjeux pour Massengo ?</h2>
-    <p>Le ravin se situe à proximité de quartiers bâtis (figure 1). Les enjeux ci-dessous sont potentiels : cette étude n’a pas mesuré de dégâts.</p>
-    <div class="stakes-grid">
-      <article class="stake-card stake-env">
-        <div class="stake-head">
-          <span class="stake-icon" aria-hidden="true">🌿</span>
-          <span>Enjeu environnemental</span>
-        </div>
-        <p>Perte de terres, dégradation des sols et recul de la végétation.</p>
-      </article>
-      <article class="stake-card stake-hydro">
-        <div class="stake-head">
-          <span class="stake-icon" aria-hidden="true">💧</span>
-          <span>Enjeu hydrologique</span>
-        </div>
-        <p>Concentration des eaux de pluie et modification des chemins d’écoulement.</p>
-      </article>
-      <article class="stake-card stake-human">
-        <div class="stake-head">
-          <span class="stake-icon" aria-hidden="true">🏠</span>
-          <span>Enjeu humain et matériel</span>
-        </div>
-        <p>Menaces potentielles sur les habitations, les routes et les aménagements voisins.</        <p>Menaces potentielles sur les habitations, les routes et les aménagements voisins.</p>
-      </article>
-      <article class="stake-card stake-terr">
-        <div class="stake-head">
-          <span class="stake-icon" aria-hidden="true">🗺️</span>
-          <span>Enjeu territorial</span>
-        </div>
-        <p>Nécessité de prendre en compte les zones sensibles dans l’aménagement urbain.</p>
-      </article>
-    </div>
-
-    <h2><span class="num">07</span> Méthodologie &amp; limites</h2>
-    <ol class="steps">
-      <li>Délimitation du bassin (Copernicus DEM GLO-30) et numérisation du ravin.</li>
-      <li>Calcul du BSI sur Sentinel-2 (5 septembre 2016 et 25 juin 2026) et analyse différentielle.</li>
-      <li>Extraction des paramètres topographiques et hydrologiques sous QGIS.</li>
-      <li>Combinaison pondérée des quatre critères en cinq classes de susceptibilité.</li>
-    </ol>
-    <div class="callout">
-      <strong>Limites :</strong> les images datent de saisons différentes (septembre 2016 et juin 2026), ce qui peut influencer la végétation et l’humidité du sol. Le BSI peut aussi réagir à des sols naturellement nus, et il est moins contrasté sur du sable clair, qui donne des valeurs proches de 0. Le ravin est étroit par rapport à la taille du pixel (10 m) : environ 30 % de sa surface est classée en susceptibilité faible ou très faible, surtout sur ses bords. Des observations de terrain restent nécessaires pour confirmer les résultats.
-    </div>
-
-    <h2><span class="num">08</span> Sources et données</h2>
-    <ul class="bullets">
-      <li><strong>Images satellitaires :</strong> Sentinel-2 L2A, 5 septembre 2016 et 25 juin 2026 (ESA / Copernicus).</li>
-      <li><strong>Données topographiques :</strong> Copernicus DEM GLO-30.</li>
-      <li><strong>Ravin :</strong> numérisation sur image satellite (2026).</li>
-      <li><strong>Fond de carte :</strong> OpenStreetMap (contributeurs OSM).</li>
-      <li><strong>Logiciel &amp; SCR :</strong> QGIS · WGS 84 / UTM zone 33S.</li>
-    </ul>
-
-    <h2 id="contact"><span class="num">09</span> Contact</h2>
-    <p>Pour échanger sur ce projet ou sur les méthodes utilisées : <a href="mailto:ngouembeveron@gmail.com?subject=Projet%20ravin%20de%20Massengo">ngouembeveron@gmail.com</a></p>
-
-    <footer>
-      <p>© 2026 NGOUEMBE Véron — Publication indépendante.</p>
-    </footer>
-  </main>
-
-  <div id="lb" hidden role="dialog" aria-modal="true" aria-label="Aperçu agrandi de la carte">
-    <img id="lbImg" alt="">
-  </div>
-
-  <script>
-    (function () {
-      const root = document.documentElement;
-      const btn = document.getElementById("themeBtn");
-      let saved = null;
-      try { saved = localStorage.getItem("theme"); } catch (e) {}
-
-      if (saved === "dark" || saved === "light") {
-        root.dataset.theme = saved;
-      }
-
-      function updateThemeButton() {
-        const isDark = root.dataset.theme === "dark" ||
-          (!root.dataset.theme && window.matchMedia("(prefers-color-scheme: dark)").matches);
-        btn.textContent = isDark ? "☀ Thème clair" : "☾ Thème sombre";
-      }
-
-      updateThemeButton();
-
-      btn.addEventListener("click", function () {
-        const currentlyDark = root.dataset.theme === "dark" ||
-          (!root.dataset.theme && window.matchMedia("(prefers-color-scheme: dark)").matches);
-        const nextTheme = currentlyDark ? "light" : "dark";
-        root.dataset.theme = nextTheme;
-        try { localStorage.setItem("theme", nextTheme); } catch (e) {}
-        updateThemeButton();
-      });
-
-      const progress = document.getElementById("progress");
-      function updateProgress() {
-        const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-        const percent = scrollable > 0 ? (window.scrollY / scrollable) * 100 : 0;
-        progress.style.width = percent + "%";
-      }
-      window.addEventListener("scroll", updateProgress, { passive: true });
-      window.addEventListener("resize", updateProgress);
-      updateProgress();
-
-      const lightbox = document.getElementById("lb");
-      const lightboxImage = document.getElementById("lbImg");
-      let lastFocus = null;
-
-      function openLightbox(img) {
-        lightboxImage.src = img.currentSrc || img.src;
-        lightboxImage.alt = img.alt || "Aperçu agrandi";
-        lightbox.hidden = false;
-        document.body.style.overflow = "hidden";
-        lastFocus = img;
-        lightbox.tabIndex = -1;
-        lightbox.focus();
-      }
-
-      function closeLightbox() {
-        lightbox.hidden = true;
-        lightboxImage.removeAttribute("src");
-        document.body.style.overflow = "";
-        if (lastFocus) lastFocus.focus();
-      }
-
-      document.querySelectorAll("figure img").forEach(function (img) {
-        img.addEventListener("click", function () {
-          openLightbox(img);
-        });
-        img.addEventListener("keydown", function (event) {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            openLightbox(img);
-          }
-        });
-      });
-
-      lightbox.addEventListener("click", closeLightbox);
-      document.addEventListener("keydown", function (event) {
-        if (event.key === "Escape" && !lightbox.hidden) {
-          closeLightbox();
-        }
-      });
-    })();
-  </script>
+document.addEventListener("keydown", function (event) {
+  if (event.key === "Escape" && !lightbox.hidden) {
+    closeLightbox();
+  }
+});
+})();
+</script>
 </body>
 </html>
