@@ -11,8 +11,12 @@
   <meta property="og:locale" content="fr_FR">
   <meta property="og:title" content="Le ravin de Massengo : dix ans de progression">
   <meta property="og:description" content="Évolution du sol nu (BSI, Sentinel-2, 2016–2026) et susceptibilité au ravinement sous QGIS dans le bassin versant de Massengo (Brazzaville).">
-  <meta property="og:url" content="https://ngouembeveron-design.github.io/Ravin-de-Massengo/">
-  <meta property="og:image" content="https://ngouembeveron-design.github.io/Ravin-de-Massengo/20261221_164536.jpg">
+  <meta property="og:url" content="https://ngouembeveron-design.github.io/Projet-1/">
+  <meta property="og:image" content="https://ngouembeveron-design.github.io/Projet-1/20261221_164539.jpg">
+  <meta property="og:image:alt" content="Carte de la variation du BSI dans le bassin versant de Massengo entre 2016 et 2026">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://ngouembeveron-design.github.io/Projet-1/">
+  <meta name="theme-color" content="#0e6a62">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -347,6 +351,9 @@
     #lb[hidden] { display: none; }
     #lb img { display: block; width: max(100%, 1100px); max-width: none; height: auto; margin: 0 auto; background: #fff; }
 
+    main a { color: var(--accent); text-underline-offset: 3px; }
+    #lb:focus { outline: none; }
+
     @media (max-width: 600px) {
       main { padding: 2.2rem 1rem 3rem; }
       .topbar-inner { padding-inline: 1rem; }
@@ -391,19 +398,19 @@
     </header>
 
     <h2><span class="num">01</span> L’essentiel en quelques lignes</h2>
-    <p>Entre 2016 et 2026, le secteur étudié a fortement changé. Les images satellites montrent qu'une zone autrefois largement couverte de végétation présente aujourd'hui d'importantes surfaces de sol nu, notamment au niveau du ravin. Cette évolution traduit une dégradation progressive du terrain.</p>
+    <p>En 2016, la zone du ravin actuel est couverte de végétation dense, sans ravin visible. En 2026, un ravin de sol sableux y est bien développé : il s’est donc formé entre ces deux dates. Le sol nu a progressé dans le ravin, et plusieurs secteurs voisins présentent des conditions favorables à son extension.</p>
     <div class="kpi-grid">
       <div class="kpi">
         <div class="val">~25 ha</div>
-        <div class="lbl">Surface où le signal associé au sol nu a fortement augmenté</div>
+        <div class="lbl">de sol nu gagné dans le ravin entre 2016 et 2026 (BSI en hausse de plus de 0,15)</div>
       </div>
       <div class="kpi">
         <div class="val">~44 %</div>
-        <div class="lbl">Part du bassin étudié (57 ha) concernée par cette augmentation</div>
+        <div class="lbl">de la surface du ravin (57 ha) concernée par cette hausse</div>
       </div>
       <div class="kpi">
-        <div class="val">62 % / 9 %</div>
-        <div class="lbl">Susceptibilité modérée et élevée dans le ravin actuel</div>
+        <div class="val">~70 %</div>
+        <div class="lbl">du ravin en susceptibilité modérée ou élevée (modérée 61,6 %, élevée 8,7 %)</div>
       </div>
     </div>
 
@@ -415,7 +422,8 @@
     </figure>
 
     <h2><span class="num">03</span> Une progression des surfaces de sol nu</h2>
-    <p>Le BSI est un indice calculé à partir des images satellites pour repérer les surfaces de sol nu. En comparant les images de 2016 et de 2026, on observe une augmentation de ce signal le long du ravin et sur ses bordures. Les zones concernées correspondent à des secteurs où le sol est devenu davantage visible, notamment à la suite de la disparition du couvert végétal.</p>
+    <p>Le BSI (indice de sol nu) est calculé à partir des images satellites pour repérer les surfaces dépourvues de végétation. En comparant le 25 juin 2026 et le 5 septembre 2016, on observe une augmentation de ce signal à l’intérieur du ravin et sur ses bordures : le sol y est devenu plus visible, ce qui est compatible avec une perte de couvert végétal.</p>
+    <p>En retenant les pixels dont le BSI a augmenté de plus de 0,15, environ 25 ha du ravin ont gagné du sol nu, soit environ 44 % de sa surface (57 ha).</p>
     <figure>
       <img src="20261221_164539.jpg" alt="Évolution du sol nu dans le bassin versant du ravin de Massengo entre 2016 et 2026" loading="lazy" tabindex="0">
       <figcaption><strong>Figure 2 — Variation du BSI entre 2016 et 2026.</strong> Les valeurs positives indiquent une augmentation du signal associé au sol nu, particulièrement visible dans le ravin.</figcaption>
@@ -430,19 +438,19 @@
       </div>
       <div class="crit-card">
         <div class="crit-top"><span class="crit-sym">↕</span> HAND</div>
-        <p>Mesure la hauteur du terrain par rapport au cours d'eau le plus proche.</p>
+        <p>Mesure la hauteur du terrain par rapport au cours d’eau le plus proche.</p>
       </div>
       <div class="crit-card">
         <div class="crit-top"><span class="crit-sym">∠</span> Pente</div>
-        <p>Montre l'inclinaison du terrain. Les fortes pentes peuvent accélérer l'écoulement de l'eau.</p>
+        <p>Montre l’inclinaison du terrain. Les fortes pentes peuvent accélérer l’écoulement de l’eau.</p>
       </div>
       <div class="crit-card">
         <div class="crit-top"><span class="crit-sym">◔</span> Courbure tangentielle</div>
-        <p>Indique si la forme du terrain favorise le rassemblement ou la dispersion de l'eau.</p>
+        <p>Indique si la forme du terrain favorise le rassemblement ou la dispersion de l’eau.</p>
       </div>
     </div>
     <div class="callout">
-      <strong>Ce que montre la carte :</strong> certains secteurs situés en dehors du ravin actuel présentent également des conditions favorables au ravinement, notamment au nord du bassin. Ils méritent donc une attention particulière. Cette carte indique des zones sensibles, mais ne prédit ni le moment ni l'ampleur d'une éventuelle progression.
+      <strong>Ce que montre la carte :</strong> dans le ravin actuel, 61,6 % de la surface est en susceptibilité modérée et 8,7 % en susceptibilité élevée, soit environ 70 % en classe modérée ou supérieure. Certains secteurs situés en dehors du ravin présentent aussi des conditions favorables au ravinement, notamment au nord du bassin. Cette carte indique des zones sensibles, mais ne prédit ni le moment ni l’ampleur d’une éventuelle progression.
     </div>
     <figure>
       <img src="20261221_164534.jpg" alt="Carte de susceptibilité au ravinement du bassin versant de Massengo" loading="lazy" tabindex="0">
@@ -450,20 +458,20 @@
     </figure>
 
     <h2><span class="num">05</span> Une transformation visible entre 2016 et 2026</h2>
-    <p>Les deux cartes montrent clairement le changement du paysage. En 2016, la végétation occupait une grande partie du secteur. En 2026, les surfaces de sol nu sont davantage présentes, particulièrement autour du ravin. Cette comparaison confirme la transformation du couvert végétal et l'exposition progressive du sol.</p>
+    <p>Les deux cartes d’occupation du sol confirment le changement. En 2016, la zone du ravin actuel est classée en végétation dense. En 2026, des sols sableux apparaissent tout le long du ravin.</p>
     <div class="pair-grid">
       <figure>
         <img src="20261221_164544.jpg" alt="Occupation du sol du bassin versant de Massengo en 2016" loading="lazy" tabindex="0">
-        <figcaption><strong>Figure 4 — Occupation du sol en 2016.</strong> Prédominance de la couverture végétale.</figcaption>
+        <figcaption><strong>Figure 4 — Occupation du sol en 2016.</strong> La zone du ravin actuel est en végétation dense.</figcaption>
       </figure>
       <figure>
         <img src="20261221_164542.jpg" alt="Occupation du sol du bassin versant de Massengo en 2026" loading="lazy" tabindex="0">
-        <figcaption><strong>Figure 5 — Occupation du sol en 2026.</strong> Présence plus importante de surfaces de sol nu.</figcaption>
+        <figcaption><strong>Figure 5 — Occupation du sol en 2026.</strong> Des sols sableux apparaissent le long du ravin.</figcaption>
       </figure>
     </div>
 
     <h2><span class="num">06</span> Quels enjeux pour Massengo ?</h2>
-    <p>La progression du ravinement soulève plusieurs préoccupations pour l'environnement et le développement du secteur.</p>
+    <p>Le ravin se situe à proximité de quartiers bâtis (figure 1). Les enjeux ci-dessous sont potentiels : cette étude n’a pas mesuré de dégâts.</p>
     <div class="stakes-grid">
       <article class="stake-card stake-env">
         <div class="stake-head">
@@ -477,21 +485,21 @@
           <span class="stake-icon" aria-hidden="true">💧</span>
           <span>Enjeu hydrologique</span>
         </div>
-        <p>Concentration des eaux de pluie et modification des chemins d'écoulement.</p>
+        <p>Concentration des eaux de pluie et modification des chemins d’écoulement.</p>
       </article>
       <article class="stake-card stake-human">
         <div class="stake-head">
           <span class="stake-icon" aria-hidden="true">🏠</span>
           <span>Enjeu humain et matériel</span>
         </div>
-        <p>Menaces potentielles sur les habitations, les routes et les aménagements voisins.</p>
+        <p>Menaces potentielles sur les habitations, les routes et les aménagements voisins.</        <p>Menaces potentielles sur les habitations, les routes et les aménagements voisins.</p>
       </article>
       <article class="stake-card stake-terr">
         <div class="stake-head">
           <span class="stake-icon" aria-hidden="true">🗺️</span>
           <span>Enjeu territorial</span>
         </div>
-        <p>Nécessité de prendre en compte les zones sensibles dans l'aménagement urbain.</p>
+        <p>Nécessité de prendre en compte les zones sensibles dans l’aménagement urbain.</p>
       </article>
     </div>
 
@@ -503,19 +511,22 @@
       <li>Combinaison pondérée des quatre critères en cinq classes de susceptibilité.</li>
     </ol>
     <div class="callout">
-      <strong>Limites :</strong> les images ont été prises à des périodes différentes de l'année, ce qui peut influencer la végétation et l'humidité du sol. Le BSI peut aussi réagir à des surfaces naturellement dénudées ou à des sols nus qui ne sont pas liés au ravin. Des observations de terrain restent nécessaires pour confirmer les résultats.
+      <strong>Limites :</strong> les images datent de saisons différentes (septembre 2016 et juin 2026), ce qui peut influencer la végétation et l’humidité du sol. Le BSI peut aussi réagir à des sols naturellement nus, et il est moins contrasté sur du sable clair, qui donne des valeurs proches de 0. Le ravin est étroit par rapport à la taille du pixel (10 m) : environ 30 % de sa surface est classée en susceptibilité faible ou très faible, surtout sur ses bords. Des observations de terrain restent nécessaires pour confirmer les résultats.
     </div>
 
     <h2><span class="num">08</span> Sources et données</h2>
     <ul class="bullets">
       <li><strong>Images satellitaires :</strong> Sentinel-2 L2A, 5 septembre 2016 et 25 juin 2026 (ESA / Copernicus).</li>
       <li><strong>Données topographiques :</strong> Copernicus DEM GLO-30.</li>
-      <li><strong>Ravin :</strong> numérisation haute résolution.</li>
+      <li><strong>Ravin :</strong> numérisation sur image satellite (2026).</li>
+      <li><strong>Fond de carte :</strong> OpenStreetMap (contributeurs OSM).</li>
       <li><strong>Logiciel &amp; SCR :</strong> QGIS · WGS 84 / UTM zone 33S.</li>
     </ul>
 
+    <h2 id="contact"><span class="num">09</span> Contact</h2>
+    <p>Pour échanger sur ce projet ou sur les méthodes utilisées : <a href="mailto:ngouembeveron@gmail.com?subject=Projet%20ravin%20de%20Massengo">ngouembeveron@gmail.com</a></p>
+
     <footer>
-      <p>Rapport complet en PDF : bientôt disponible.</p>
       <p>© 2026 NGOUEMBE Véron — Publication indépendante.</p>
     </footer>
   </main>
@@ -528,7 +539,8 @@
     (function () {
       const root = document.documentElement;
       const btn = document.getElementById("themeBtn");
-      const saved = localStorage.getItem("theme");
+      let saved = null;
+      try { saved = localStorage.getItem("theme"); } catch (e) {}
 
       if (saved === "dark" || saved === "light") {
         root.dataset.theme = saved;
@@ -547,7 +559,7 @@
           (!root.dataset.theme && window.matchMedia("(prefers-color-scheme: dark)").matches);
         const nextTheme = currentlyDark ? "light" : "dark";
         root.dataset.theme = nextTheme;
-        localStorage.setItem("theme", nextTheme);
+        try { localStorage.setItem("theme", nextTheme); } catch (e) {}
         updateThemeButton();
       });
 
@@ -563,18 +575,23 @@
 
       const lightbox = document.getElementById("lb");
       const lightboxImage = document.getElementById("lbImg");
+      let lastFocus = null;
 
       function openLightbox(img) {
         lightboxImage.src = img.currentSrc || img.src;
         lightboxImage.alt = img.alt || "Aperçu agrandi";
         lightbox.hidden = false;
         document.body.style.overflow = "hidden";
+        lastFocus = img;
+        lightbox.tabIndex = -1;
+        lightbox.focus();
       }
 
       function closeLightbox() {
         lightbox.hidden = true;
         lightboxImage.removeAttribute("src");
         document.body.style.overflow = "";
+        if (lastFocus) lastFocus.focus();
       }
 
       document.querySelectorAll("figure img").forEach(function (img) {
@@ -599,4 +616,3 @@
   </script>
 </body>
 </html>
-
